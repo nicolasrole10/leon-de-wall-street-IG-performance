@@ -31,7 +31,12 @@ jobs:
           cache: pip
 
       - name: Instalar ffmpeg (duración de los videos)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        # Un repo de terceros del runner (packages.microsoft.com) puede fallar con 403;
+        # no debe tumbar la corrida: los repos de Ubuntu se actualizan igual.
+        run: |
+          command -v ffprobe && exit 0
+          sudo apt-get update -qq || echo "::warning::apt-get update con errores, se continúa"
+          sudo apt-get install -y -qq ffmpeg
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
